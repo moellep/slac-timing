@@ -192,6 +192,7 @@ class EventDefinition(Buffer):
 
         if not mask_names:
             _apply_mask(pvs, bits)
+            return
 
         name_to_bit = self._create_mask_map()
         _assert_valid_names(mask_names, name_to_bit)
@@ -211,8 +212,9 @@ class EventDefinition(Buffer):
         """
 
         def _get_many(pvs):
+            # Only None is a timeout; "" is a legitimate unassigned PNBN slot.
             out = pvs.get_many(as_string=True)
-            invalid_indicies = [i for i, o in enumerate(out) if not o]
+            invalid_indicies = [i for i, o in enumerate(out) if o is None]
             if not invalid_indicies:
                 return out
             msg = "PV timed out."
